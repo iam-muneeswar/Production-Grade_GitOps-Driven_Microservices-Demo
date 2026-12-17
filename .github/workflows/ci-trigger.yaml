@@ -8,6 +8,8 @@ on:
     paths:
       - "src/**"
 
+  workflow_dispatch:
+
 permissions:
   contents: read
   packages: write
@@ -24,7 +26,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -33,14 +35,35 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
           SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
         run: |
           set -euo pipefail
 
-          CHANGED_FILES=$(git diff --name-only "$BEFORE" "$SHA")
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "Manual trigger detected. Selecting all services."
 
-          SERVICES=$(printf '%s\n' "$CHANGED_FILES" \
-            | awk -F/ '$1 == "src" && NF >= 2 {print $2}' \
-            | sort -u)
+            if [[ -d src ]]; then
+              SERVICES=$(find src -mindepth 1 -maxdepth 1 \
+                -type d -printf '%f\n' | sort)
+            else
+              SERVICES=""
+            fi
+
+          else
+            echo "Push trigger detected. Checking changed files."
+
+            if [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
+              CHANGED_FILES=$(git diff-tree --no-commit-id \
+                --name-only -r "$SHA")
+            else
+              CHANGED_FILES=$(git diff --name-only "$BEFORE" "$SHA")
+            fi
+
+            SERVICES=$(printf '%s\n' "$CHANGED_FILES" \
+              | awk -F/ '$1 == "src" && NF >= 2 {print $2}' \
+              | sort -u)
+          fi
 
           JSON_SERVICES=$(printf '%s\n' "$SERVICES" \
             | jq -R -s -c 'split("\n") | map(select(length > 0))')
