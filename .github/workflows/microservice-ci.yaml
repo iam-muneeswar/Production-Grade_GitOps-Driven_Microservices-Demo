@@ -72,14 +72,5 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [[ "${{ inputs.service }}" == "cartservice" ]]; then
-            TEMP_IMAGE="ghcr.io/${{ github.repository_owner }}/microservices-demo/cartservice:test-${{ github.run_id }}"
-
-            echo "Testing Cartservice with temporary tag: $TEMP_IMAGE"
-
-            docker tag "$IMAGE_NAME" "$TEMP_IMAGE"
-            docker push "$TEMP_IMAGE"
-          else
-            echo "Pushing image: $IMAGE_NAME"
-            docker push "$IMAGE_NAME"
-          fi
+          echo "Pushing image: $IMAGE_NAME"
+          docker push "$IMAGE_NAME"
