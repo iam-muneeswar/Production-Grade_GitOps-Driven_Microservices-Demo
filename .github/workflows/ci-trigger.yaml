@@ -1,9 +1,10 @@
+
 name: Microservices Trigger CI
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
     paths:
       - "src/**"
 
@@ -12,38 +13,47 @@ permissions:
   packages: write
 
 jobs:
-  # -------------------------------
+  # --------------------------------
   # Job 1: Detect changed services
-  # -------------------------------
+  # --------------------------------
   detect-changes:
     runs-on: ubuntu-latest
+
     outputs:
       services: ${{ steps.changed.outputs.services }}
 
     steps:
-      - name: Checkout repo
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Detect changed services
         id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
         run: |
-          SERVICES=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }} \
-            | grep '^src/' \
-            | cut -d'/' -f2 \
-            | sort -u \
-            | jq -R -s -c 'split("\n")[:-1]')
+          set -euo pipefail
 
-          echo "Detected services: $SERVICES"
-          echo "services=$SERVICES" >> $GITHUB_OUTPUT
+          CHANGED_FILES=$(git diff --name-only "$BEFORE" "$SHA")
 
+          SERVICES=$(printf '%s\n' "$CHANGED_FILES" \
+            | awk -F/ '$1 == "src" && NF >= 2 {print $2}' \
+            | sort -u)
 
-  # --------------------------------------------------
-  # Job 2: Call reusable workflow (matrix per service)
-  # --------------------------------------------------
+          JSON_SERVICES=$(printf '%s\n' "$SERVICES" \
+            | jq -R -s -c 'split("\n") | map(select(length > 0))')
+
+          echo "Detected services: $JSON_SERVICES"
+          echo "services=$JSON_SERVICES" >> "$GITHUB_OUTPUT"
+
+  # --------------------------------
+  # Job 2: Build and push Docker images
+  # --------------------------------
   build-and-push:
     needs: detect-changes
+
     if: needs.detect-changes.outputs.services != '[]'
 
     strategy:
@@ -51,8 +61,6 @@ jobs:
       matrix:
         service: ${{ fromJson(needs.detect-changes.outputs.services) }}
 
-    # 🚨 IMPORTANT:
-    # Reusable workflows are called at JOB level
     uses: ./.github/workflows/microservice-ci.yaml
 
     with:
