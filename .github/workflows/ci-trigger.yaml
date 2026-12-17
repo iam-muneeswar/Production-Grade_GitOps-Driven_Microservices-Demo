@@ -15,9 +15,7 @@ permissions:
   packages: write
 
 jobs:
-  # --------------------------------
-  # Job 1: Detect changed services
-  # --------------------------------
+  # Detect which microservices have changed
   detect-changes:
     runs-on: ubuntu-latest
 
@@ -32,48 +30,43 @@ jobs:
 
       - name: Detect changed services
         id: changed
+        shell: bash
         env:
           BEFORE: ${{ github.event.before }}
           SHA: ${{ github.sha }}
           EVENT_NAME: ${{ github.event_name }}
-        shell: bash
         run: |
           set -euo pipefail
 
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
             echo "Manual trigger detected. Selecting all services."
 
-            if [[ -d src ]]; then
-              SERVICES=$(find src -mindepth 1 -maxdepth 1 \
-                -type d -printf '%f\n' | sort)
-            else
-              SERVICES=""
-            fi
+            SERVICES=$(find src -mindepth 1 -maxdepth 1 -type d \
+              -printf '%f\n' | sort)
 
           else
             echo "Push trigger detected. Checking changed files."
 
             if [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then
-              CHANGED_FILES=$(git diff-tree --no-commit-id \
-                --name-only -r "$SHA")
+              CHANGED_FILES=$(git diff-tree \
+                --no-commit-id --name-only -r "$SHA")
             else
-              CHANGED_FILES=$(git diff --name-only "$BEFORE" "$SHA")
+              CHANGED_FILES=$(git diff \
+                --name-only "$BEFORE" "$SHA")
             fi
 
-            SERVICES=$(printf '%s\n' "$CHANGED_FILES" \
-              | awk -F/ '$1 == "src" && NF >= 2 {print $2}' \
-              | sort -u)
+            SERVICES=$(printf '%s\n' "$CHANGED_FILES" |
+              awk -F/ '$1 == "src" && NF >= 2 {print $2}' |
+              sort -u)
           fi
 
-          JSON_SERVICES=$(printf '%s\n' "$SERVICES" \
-            | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          JSON_SERVICES=$(printf '%s\n' "$SERVICES" |
+            jq -R -s -c 'split("\n") | map(select(length > 0))')
 
           echo "Detected services: $JSON_SERVICES"
           echo "services=$JSON_SERVICES" >> "$GITHUB_OUTPUT"
 
-  # --------------------------------
-  # Job 2: Build and push Docker images
-  # --------------------------------
+  # Build and push only the changed services
   build-and-push:
     needs: detect-changes
 
