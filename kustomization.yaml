@@ -1,9 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-
 resources:
   - lab-no-domain/target-grp.yaml
-
 helmCharts:
   - name: onlineboutique
     repo: oci://ghcr.io/laxmikantagiri
@@ -11,3 +9,37 @@ helmCharts:
     releaseName: boutique-app
     namespace: boutique-app
     valuesFile: helm-chart/values.yaml
+images:
+  - name: ghcr.io/laxmikantagiri/microservices-demo/adservice
+    newName: ghcr.io/iam-muneeswar/microservices-demo/adservice
+    newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
+  - name: ghcr.io/laxmikantagiri/microservices-demo/cartservice
+    newName: ghcr.io/iam-muneeswar/microservices-demo/cartservice
+    newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
+  - name: ghcr.io/laxmikantagiri/microservices-demo/checkoutservice
+    newName: ghcr.io/iam-muneeswar/microservices-demo/checkoutservice
+    newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
+  - name: ghcr.io/laxmikantagiri/microservices-demo/currencyservice
+    newName: ghcr.io/iam-muneeswar/microservices-demo/currencyservice
+    newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
+  - name: ghcr.io/laxmikantagiri/microservices-demo/emailservice
+    newName: ghcr.io/iam-muneeswar/microservices-demo/emailservice
+    newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
+  - name: ghcr.io/laxmikantagiri/microservices-demo/frontend
+    newName: ghcr.io/iam-muneeswar/microservices-demo/frontend
+    newTag: sha-53624496607299fa27f94e502622e3e37a3555ca
+  - name: ghcr.io/laxmikantagiri/microservices-demo/paymentservice
+    newName: ghcr.io/iam-muneeswar/microservices-demo/paymentservice
+    newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
+  - name: ghcr.io/laxmikantagiri/microservices-demo/productcatalogservice
+    newName: ghcr.io/iam-muneeswar/microservices-demo/productcatalogservice
+    newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
+  - name: ghcr.io/laxmikantagiri/microservices-demo/recommendationservice
+    newName: ghcr.io/iam-muneeswar/microservices-demo/recommendationservice
+    newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
+  - name: ghcr.io/laxmikantagiri/microservices-demo/shippingservice
+    newName: ghcr.io/iam-muneeswar/microservices-demo/shippingservice
+    newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
+  - name: ghcr.io/laxmikantagiri/microservices-demo/loadgenerator
+    newName: ghcr.io/iam-muneeswar/microservices-demo/loadgenerator
+    newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
