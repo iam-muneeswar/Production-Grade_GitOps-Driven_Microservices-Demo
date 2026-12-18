@@ -27,7 +27,7 @@ images:
     newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
   - name: ghcr.io/laxmikantagiri/microservices-demo/frontend
     newName: ghcr.io/iam-muneeswar/microservices-demo/frontend
-    newTag: sha-53624496607299fa27f94e502622e3e37a3555ca
+    newTag: sha-936a3fb916cd706597db9e5cc4fd596caa980193
   - name: ghcr.io/laxmikantagiri/microservices-demo/paymentservice
     newName: ghcr.io/iam-muneeswar/microservices-demo/paymentservice
     newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
