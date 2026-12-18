@@ -5,44 +5,83 @@ metadata:
   namespace: argocd
 spec:
   namespace: argocd
+  writeBackConfig:
+    method: git:secret:argocd/git-creds
+    gitConfig:
+      repository: https://github.com/iam-muneeswar/Production-Grade_GitOps-Driven_Microservices-Demo.git
+      branch: main
+      writeBackTarget: helmvalues:./helm-chart/values.yaml
+
   applicationRefs:
-    - namePattern: "boutique-*"
-
+    - namePattern: "boutique-app"
       commonUpdateSettings:
-        updateStrategy: "newest-build"
+        updateStrategy: newest-build
+        forceUpdate: true
         allowTags: "regexp:^sha-[a-f0-9]{7,40}$"
-
       images:
         - alias: adservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/adservice
-
+          imageName: ghcr.io/iam-muneeswar/microservices-demo/adservice
+          manifestTargets:
+            helm:
+              name: images.adservice.repository
+              tag: images.adservice.tag
         - alias: cartservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/cartservice
-
+          imageName: ghcr.io/iam-muneeswar/microservices-demo/cartservice
+          manifestTargets:
+            helm:
+              name: images.cartservice.repository
+              tag: images.cartservice.tag
         - alias: checkoutservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/checkoutservice
-
+          imageName: ghcr.io/iam-muneeswar/microservices-demo/checkoutservice
+          manifestTargets:
+            helm:
+              name: images.checkoutservice.repository
+              tag: images.checkoutservice.tag
         - alias: currencyservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/currencyservice
-
+          imageName: ghcr.io/iam-muneeswar/microservices-demo/currencyservice
+          manifestTargets:
+            helm:
+              name: images.currencyservice.repository
+              tag: images.currencyservice.tag
         - alias: emailservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/emailservice
-
+          imageName: ghcr.io/iam-muneeswar/microservices-demo/emailservice
+          manifestTargets:
+            helm:
+              name: images.emailservice.repository
+              tag: images.emailservice.tag
         - alias: frontend
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/frontend
-
+          imageName: ghcr.io/iam-muneeswar/microservices-demo/frontend
+          manifestTargets:
+            helm:
+              name: images.frontend.repository
+              tag: images.frontend.tag
         - alias: paymentservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/paymentservice
-
+          imageName: ghcr.io/iam-muneeswar/microservices-demo/paymentservice
+          manifestTargets:
+            helm:
+              name: images.paymentservice.repository
+              tag: images.paymentservice.tag
         - alias: productcatalogservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/productcatalogservice
-
+          imageName: ghcr.io/iam-muneeswar/microservices-demo/productcatalogservice
+          manifestTargets:
+            helm:
+              name: images.productcatalogservice.repository
+              tag: images.productcatalogservice.tag
         - alias: recommendationservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/recommendationservice
-
+          imageName: ghcr.io/iam-muneeswar/microservices-demo/recommendationservice
+          manifestTargets:
+            helm:
+              name: images.recommendationservice.repository
+              tag: images.recommendationservice.tag
         - alias: shippingservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/shippingservice
-
+          imageName: ghcr.io/iam-muneeswar/microservices-demo/shippingservice
+          manifestTargets:
+            helm:
+              name: images.shippingservice.repository
+              tag: images.shippingservice.tag
         - alias: loadgenerator
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/loadgenerator
-
+          imageName: ghcr.io/iam-muneeswar/microservices-demo/loadgenerator
+          manifestTargets:
+            helm:
+              name: images.loadgenerator.repository
+              tag: images.loadgenerator.tag
