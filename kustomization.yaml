@@ -15,7 +15,7 @@ images:
     newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
   - name: ghcr.io/laxmikantagiri/microservices-demo/cartservice
     newName: ghcr.io/iam-muneeswar/microservices-demo/cartservice
-    newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
+    newTag: sha-76ce6f055a56e015d193fb2f3c8b329830ac0b55
   - name: ghcr.io/laxmikantagiri/microservices-demo/checkoutservice
     newName: ghcr.io/iam-muneeswar/microservices-demo/checkoutservice
     newTag: sha-9947f50f16bdd6b40fc6f5469a5b11d3270c3a10
